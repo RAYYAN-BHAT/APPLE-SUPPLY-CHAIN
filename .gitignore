@@ -1,0 +1,14 @@
+# Secrets
+.env
+
+# Virtual environments
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS / Editor clutter
+.DS_Store
+Thumbs.db

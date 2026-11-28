@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apple Supply Chain</title>
+  <link rel="stylesheet" href="/app/style.css">
+</head>
+<body>
+  <header>
+    <h1>Apple Supply Chain</h1>
+    <p>Add orchard records and review saved information.</p>
+    <div id="account-bar" hidden><span id="account-label"></span> <button id="logout-button" type="button">Sign out</button></div>
+    <nav id="main-nav" hidden>
+      <a class="owner-only" href="#districts">Districts</a>
+      <a class="owner-only" href="#farmers">Farmers</a>
+      <a href="#orchards">Orchards</a>
+      <a href="#batches">Box batches</a>
+      <a href="#dispatches">Dispatches</a>
+      <a href="#payments">Payments</a>
+      <a href="#expenses">Expenses</a>
+      <a href="#reports">Reports</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="message" role="status" aria-live="polite"></div>
+    <p id="connection">Connecting to the API…</p>
+
+    <section id="login-panel" class="panel login-panel">
+      <h2>Sign in</h2>
+      <form id="login-form">
+        <label>Email <input name="email" type="email" required autocomplete="username"></label>
+        <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+        <button type="submit">Sign in</button>
+      </form>
+      <hr>
+      <h2>Farmer sign-up</h2>
+      <p>Enter your details once. The system creates your farmer profile and sign-in account together.</p>
+      <form id="farmer-signup-form">
+        <label>Farmer name <input name="farmer_name" required maxlength="50" autocomplete="name"></label>
+        <label>Phone (10 digits) <input name="phone_no" required pattern="[0-9]{10}" maxlength="10" autocomplete="tel"></label>
+        <label>Village <input name="village" required maxlength="50"></label>
+        <label>District <select name="district_id" data-options="signup-districts" required></select></label>
+        <label>Email <input name="email" type="email" required maxlength="100" autocomplete="email"></label>
+        <label>Password <input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+        <button type="submit">Create farmer account</button>
+      </form>
+    </section>
+
+    <div id="workspace" hidden>
+    <section id="districts" class="panel owner-only">
+      <h2>Districts</h2>
+      <form data-endpoint="/districts">
+        <label>District name <input name="district_name" required maxlength="50"></label>
+        <button type="submit">Add district</button>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Name</th></tr></thead><tbody id="district-rows"></tbody></table></div>
+    </section>
+
+    <section id="farmers" class="panel owner-only">
+      <h2>Farmers</h2>
+      <form data-endpoint="/farmers">
+        <label>Name <input name="farmer_name" required maxlength="50"></label>
+        <label>Phone (10 digits) <input name="phone_no" required pattern="[0-9]{10}" maxlength="10"></label>
+        <label>Village <input name="village" required maxlength="50"></label>
+        <label>District <select name="district_id" data-options="districts" required></select></label>
+        <button type="submit">Add farmer</button>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Village</th><th>District</th></tr></thead><tbody id="farmer-rows"></tbody></table></div>
+    </section>
+
+    <section id="users" class="panel owner-only">
+      <h2>Farmer sign-in accounts</h2>
+      <p class="hint">Choose a farmer and set their email and password. Saving again for the same farmer resets that account.</p>
+      <form data-endpoint="/users">
+        <label>Email <input name="email" type="email" required maxlength="100"></label>
+        <label>Password <input name="password" type="password" required minlength="8" maxlength="128"></label>
+        <label>Farmer <select name="farmer_id" data-options="farmers" required></select></label>
+        <button type="submit">Add user record</button>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Email</th><th>Account type</th><th>Farmer</th></tr></thead><tbody id="user-rows"></tbody></table></div>
+    </section>
+
+    <section id="orchards" class="panel">
+      <h2>Orchards</h2>
+      <form data-endpoint="/orchards">
+        <label>Orchard name <input name="orchard_name" required maxlength="50"></label>
+        <label>Area (kanals) <input name="area_kanals" type="number" min="0.01" step="0.01" required></label>
+        <label class="owner-only">Farmer <select name="farmer_id" data-options="farmers" required></select></label>
+        <input class="farmer-only" name="farmer_id" type="hidden" disabled>
+        <button type="submit">Add orchard</button>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Orchard</th><th>Area</th><th>Farmer</th></tr></thead><tbody id="orchard-rows"></tbody></table></div>
+    </section>
+
+    <section id="batches" class="panel">
+      <h2>Apple box batches</h2>
+      <form data-endpoint="/apple-boxes">
+        <label>Orchard <select name="orchard_id" data-options="orchards" required></select></label>
+        <label>Variety <input name="variety_name" required maxlength="50"></label>
+        <label>Grade
+          <select name="grade" required>
+            <option>Gift</option><option>Superfine</option><option>Roll</option><option>Pitthoo</option><option>Culled</option>
+          </select>
+        </label>
+        <label>Layers <input name="layers" type="number" min="2" max="7" step="1" required></label>
+        <label>Number of boxes <input name="box_count" type="number" min="1" step="1" required></label>
+        <label>Packed date <input name="packed_date" type="date"></label>
+        <button type="submit">Add batch</button>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Orchard</th><th>Variety</th><th>Grade</th><th>Layers</th><th>Boxes</th><th>Packed</th></tr></thead><tbody id="batch-rows"></tbody></table></div>
+    </section>
+
+    <section id="dispatches" class="panel">
+      <h2>Dispatches</h2>
+      <form data-endpoint="/dispatches">
+        <label>Box batch <select name="box_batch_id" data-options="batches" required></select></label>
+        <label>Buyer or mandi <input name="buyer_or_mandi" required maxlength="100"></label>
+        <label>Truck number <input name="truck_no" required pattern="JK[0-9]{2}[A-Z]{1,2}[0-9]{4}" placeholder="JK13AB4521"></label>
+        <label>Boxes sent <input name="boxes_sent" type="number" min="1" step="1" required></label>
+        <label>Rate per box <input name="rate_per_box" type="number" min="0.01" step="0.01" required></label>
+        <label>Transport cost <input name="transport_cost" type="number" min="0" step="0.01" value="0"></label>
+        <label>Mandi commission <input name="mandi_commission" type="number" min="0" step="0.01" value="0"></label>
+        <label>Other deductions <input name="misc_deductions" type="number" min="0" step="0.01" value="0"></label>
+        <label>Dispatch date <input name="dispatch_date" type="date"></label>
+        <button type="submit">Add dispatch</button>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Farmer</th><th>Buyer</th><th>Truck</th><th>Boxes</th><th>Rate</th><th>Date</th></tr></thead><tbody id="dispatch-rows"></tbody></table></div>
+    </section>
+
+    <section id="payments" class="panel">
+      <h2>Payments</h2>
+      <form data-endpoint="/payments">
+        <label>Dispatch <select name="dispatch_id" data-options="dispatches" required></select></label>
+        <label>Amount paid <input name="amount_paid" type="number" min="0.01" step="0.01" required></label>
+        <label>Date <input name="payment_date" type="date"></label>
+        <label>Mode
+          <select name="payment_mode" required>
+            <option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option>
+          </select>
+        </label>
+        <button type="submit">Add payment</button>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Amount</th><th>Date</th><th>Mode</th></tr></thead><tbody id="payment-rows"></tbody></table></div>
+    </section>
+
+    <section id="expenses" class="panel">
+      <h2>Expenses</h2>
+      <form data-endpoint="/expenses">
+        <label>Orchard <select name="orchard_id" data-options="orchards" required></select></label>
+        <label>Category
+          <select name="category" required>
+            <option>Labor</option><option>Fertilizer</option><option>Insecticide</option><option>Pesticide</option>
+            <option>Packaging</option><option>Pruning</option><option>Irrigation</option><option>Other</option>
+          </select>
+        </label>
+        <label>Amount <input name="amount" type="number" min="0.01" step="0.01" required></label>
+        <label>Date <input name="expense_date" type="date"></label>
+        <label>Notes <input name="notes" maxlength="200"></label>
+        <button type="submit">Add expense</button>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Orchard</th><th>Farmer</th><th>Category</th><th>Amount</th><th>Date</th><th>Notes</th></tr></thead><tbody id="expense-rows"></tbody></table></div>
+    </section>
+
+    <section id="reports" class="panel">
+      <h2>Reports</h2>
+      <div class="report-grid">
+        <div><h3>Remaining inventory</h3><div class="table-wrap"><table><thead><tr><th>Batch</th><th>Orchard</th><th>Total</th><th>Sent</th><th>Left</th></tr></thead><tbody id="inventory-rows"></tbody></table></div></div>
+        <div><h3>Pending dues</h3><div class="table-wrap"><table><thead><tr><th>Farmer</th><th>Buyer</th><th>Due</th></tr></thead><tbody id="dues-rows"></tbody></table></div></div>
+        <div><h3>Annual profit</h3><div class="table-wrap"><table><thead><tr><th>Year</th><th>Orchard</th><th>Revenue</th><th>Expenses</th><th>Profit</th></tr></thead><tbody id="profit-rows"></tbody></table></div></div>
+      </div>
+    </section>
+    </div>
+  </main>
+  <script src="/app/app.js"></script>
+</body>
+</html>

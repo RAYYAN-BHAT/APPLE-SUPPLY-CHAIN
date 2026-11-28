@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light;
+  font-family: Segoe UI, Arial, sans-serif;
+  color: #222;
+  background: #f4f6f4;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+header {
+  padding: 22px max(20px, calc((100% - 1180px) / 2));
+  background: #244b34;
+  color: white;
+}
+header h1 { margin: 0 0 5px; font-size: 1.7rem; }
+header p { margin: 0 0 14px; }
+#account-bar { margin: 8px 0 14px; }
+#account-bar button { margin-left: 8px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+nav a { color: white; }
+main { max-width: 1180px; margin: 20px auto; padding: 0 16px 32px; }
+.panel {
+  margin: 16px 0;
+  padding: 18px;
+  background: white;
+  border: 1px solid #d9dfd9;
+  border-radius: 5px;
+}
+h2 { margin: 0 0 14px; font-size: 1.25rem; }
+h3 { font-size: 1rem; }
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+label { display: grid; gap: 5px; min-width: 170px; font-size: .9rem; }
+input, select, button {
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid #aeb8af;
+  border-radius: 4px;
+  background: white;
+  font: inherit;
+}
+button { cursor: pointer; background: #e7efe8; border-color: #78927d; }
+button:hover { background: #dce9de; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { padding: 8px 10px; border-bottom: 1px solid #e1e5e1; text-align: left; white-space: nowrap; }
+th { background: #f3f6f3; }
+.hint { color: #555; font-size: .9rem; }
+.login-panel { max-width: 560px; }
+#message { display: none; margin: 12px 0; padding: 10px; border-radius: 4px; }
+#message.success { display: block; background: #e5f3e8; color: #1e582e; }
+#message.error { display: block; background: #fbe9e7; color: #8c271c; }
+#connection { color: #555; }
+.report-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.report-grid h3 { margin: 8px 0; }
+@media (min-width: 850px) {
+  .report-grid { grid-template-columns: 1fr 1fr; }
+  .report-grid > div:last-child { grid-column: 1 / -1; }
+}
