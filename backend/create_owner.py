@@ -29,17 +29,28 @@ password_hash = "pbkdf2_sha256" + "$" + salt + "$" + digest.hex()
 
 with psycopg.connect(database_url) as conn:
     with conn.cursor() as cur:
-        cur.execute("SELECT COUNT(*) FROM users WHERE farmer_id IS NULL;")
-        if cur.fetchone()[0]:
-            raise SystemExit("An owner account already exists. Sign in with that account instead.")
-        cur.execute(
-            """
-            INSERT INTO users (farmer_id, email, password_hash, role)
-            VALUES (NULL, %s, %s, 'Owner')
-            RETURNING user_id;
-            """,
-            (email, password_hash),
-        )
-        user_id = cur.fetchone()[0]
+        cur.execute("SELECT user_id, farmer_id FROM users WHERE LOWER(email) = %s;", (email,))
+        existing = cur.fetchone()
+        if existing and existing[1] is not None:
+            raise SystemExit("That email belongs to a farmer account. Enter a different email for the owner.")
 
-print("Owner account created with user ID", user_id)
+        if existing:
+            cur.execute(
+                "UPDATE users SET password_hash = %s, role = 'Owner' WHERE user_id = %s RETURNING user_id;",
+                (password_hash, existing[0]),
+            )
+            user_id = cur.fetchone()[0]
+            action = "Owner password reset for"
+        else:
+            cur.execute(
+                """
+                INSERT INTO users (farmer_id, email, password_hash, role)
+                VALUES (NULL, %s, %s, 'Owner')
+                RETURNING user_id;
+                """,
+                (email, password_hash),
+            )
+            user_id = cur.fetchone()[0]
+            action = "Owner account created for"
+
+print(action, email, "(user ID", user_id, ")")

@@ -496,11 +496,15 @@ def list_payments(
         with conn.cursor() as cur:
             return fetch_page(
                 cur,
-                fields="p.payment_id, p.dispatch_id, p.amount_paid, p.payment_date, p.payment_mode",
+                fields=(
+                    "p.payment_id, p.dispatch_id, f.farmer_name, d.buyer_or_mandi, "
+                    "p.amount_paid, p.payment_date, p.payment_mode"
+                ),
                 from_clause=(
                     "payments_received p JOIN dispatches d ON d.dispatch_id = p.dispatch_id "
                     "JOIN apple_boxes ab ON ab.box_batch_id = d.box_batch_id "
-                    "JOIN orchard o ON o.orchard_id = ab.orchard_id"
+                    "JOIN orchard o ON o.orchard_id = ab.orchard_id "
+                    "JOIN farmer f ON f.farmer_id = o.farmer_id"
                 ),
                 filters=[
                     ("p.payment_id", payment_id),
@@ -807,18 +811,39 @@ def add_apple_boxes(batch: AppleBoxCreate, user: dict = Depends(get_current_user
 def add_dispatch(dispatch: DispatchCreate, user: dict = Depends(get_current_user)):
     with get_connection() as conn:
         with conn.cursor() as cur:
-            if farmer_scope(user) is not None:
+            scope = farmer_scope(user)
+            if scope is None:
+                cur.execute(
+                    "SELECT box_count FROM apple_boxes WHERE box_batch_id = %s FOR UPDATE;",
+                    (dispatch.box_batch_id,),
+                )
+            else:
                 cur.execute(
                     """
-                    SELECT 1
+                    SELECT ab.box_count
                     FROM apple_boxes ab
                     JOIN orchard o ON o.orchard_id = ab.orchard_id
-                    WHERE ab.box_batch_id = %s AND o.farmer_id = %s;
+                    WHERE ab.box_batch_id = %s AND o.farmer_id = %s
+                    FOR UPDATE OF ab;
                     """,
-                    (dispatch.box_batch_id, farmer_scope(user)),
+                    (dispatch.box_batch_id, scope),
                 )
-                if cur.fetchone() is None:
-                    raise HTTPException(status_code=404, detail="Box batch not found for this farmer.")
+            batch = cur.fetchone()
+            if batch is None:
+                detail = "Box batch not found." if scope is None else "Box batch not found for this farmer."
+                raise HTTPException(status_code=404, detail=detail)
+
+            cur.execute(
+                "SELECT COALESCE(SUM(boxes_sent), 0) AS boxes_dispatched FROM dispatches WHERE box_batch_id = %s;",
+                (dispatch.box_batch_id,),
+            )
+            boxes_dispatched = cur.fetchone()["boxes_dispatched"]
+            boxes_left = batch["box_count"] - boxes_dispatched
+            if dispatch.boxes_sent > boxes_left:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Only {boxes_left} boxes remain in this batch.",
+                )
             cur.execute(
                 """
                 INSERT INTO dispatches (

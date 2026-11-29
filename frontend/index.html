@@ -10,7 +10,7 @@
   <header>
     <h1>Apple Supply Chain</h1>
     <p>Add orchard records and review saved information.</p>
-    <div id="account-bar" hidden><span id="account-label"></span> <button id="logout-button" type="button">Sign out</button></div>
+    <div id="account-bar" hidden><span id="account-label" class="account-badge"></span> <button id="logout-button" type="button">Sign out</button></div>
     <nav id="main-nav" hidden>
       <a class="owner-only" href="#districts">Districts</a>
       <a class="owner-only" href="#farmers">Farmers</a>
@@ -130,10 +130,11 @@
     </section>
 
     <section id="payments" class="panel">
-      <h2>Payments</h2>
+      <h2>Payments received from buyers</h2>
+      <p class="hint">Record money received by the farmer for a selected dispatch.</p>
       <form data-endpoint="/payments">
-        <label>Dispatch <select name="dispatch_id" data-options="dispatches" required></select></label>
-        <label>Amount paid <input name="amount_paid" type="number" min="0.01" step="0.01" required></label>
+        <label>Dispatch from buyer <select name="dispatch_id" data-options="dispatches" required></select></label>
+        <label>Amount received <input name="amount_paid" type="number" min="0.01" step="0.01" required></label>
         <label>Date <input name="payment_date" type="date"></label>
         <label>Mode
           <select name="payment_mode" required>
@@ -142,7 +143,7 @@
         </label>
         <button type="submit">Add payment</button>
       </form>
-      <div class="table-wrap"><table><thead><tr><th>Amount</th><th>Date</th><th>Mode</th></tr></thead><tbody id="payment-rows"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Farmer receiving payment</th><th>Buyer or mandi</th><th>Amount received</th><th>Date</th><th>Mode</th></tr></thead><tbody id="payment-rows"></tbody></table></div>
     </section>
 
     <section id="expenses" class="panel">
@@ -166,7 +167,7 @@
     <section id="reports" class="panel">
       <h2>Reports</h2>
       <div class="report-grid">
-        <div><h3>Remaining inventory</h3><div class="table-wrap"><table><thead><tr><th>Batch</th><th>Orchard</th><th>Total</th><th>Sent</th><th>Left</th></tr></thead><tbody id="inventory-rows"></tbody></table></div></div>
+        <div><h3>Remaining inventory</h3><div class="table-wrap"><table><thead><tr><th>Orchard</th><th>Apple variety</th><th>Total</th><th>Sent</th><th>Left</th></tr></thead><tbody id="inventory-rows"></tbody></table></div></div>
         <div><h3>Pending dues</h3><div class="table-wrap"><table><thead><tr><th>Farmer</th><th>Buyer</th><th>Due</th></tr></thead><tbody id="dues-rows"></tbody></table></div></div>
         <div><h3>Annual profit</h3><div class="table-wrap"><table><thead><tr><th>Year</th><th>Orchard</th><th>Revenue</th><th>Expenses</th><th>Profit</th></tr></thead><tbody id="profit-rows"></tbody></table></div></div>
       </div>

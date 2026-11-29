@@ -16,6 +16,7 @@ header {
 header h1 { margin: 0 0 5px; font-size: 1.7rem; }
 header p { margin: 0 0 14px; }
 #account-bar { margin: 8px 0 14px; }
+.account-badge { display: inline-block; padding: 6px 10px; border-radius: 4px; background: #e7efe8; color: #173b24; font-weight: 600; }
 #account-bar button { margin-left: 8px; }
 nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 nav a { color: white; }

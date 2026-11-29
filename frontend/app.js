@@ -113,7 +113,7 @@ async function loadAll() {
     renderRows("orchard-rows", orchards.items, ["orchard_name", "area_kanals", "farmer_name"]);
     renderRows("batch-rows", batches.items, ["orchard_name", "variety_name", "grade", "layers", "box_count", "packed_date"]);
     renderRows("dispatch-rows", dispatches.items, ["farmer_name", "buyer_or_mandi", "truck_no", "boxes_sent", "rate_per_box", "dispatch_date"]);
-    renderRows("payment-rows", payments.items, ["amount_paid", "payment_date", "payment_mode"]);
+    renderRows("payment-rows", payments.items, ["farmer_name", "buyer_or_mandi", "amount_paid", "payment_date", "payment_mode"]);
     renderRows("expense-rows", expenses.items, ["orchard_name", "farmer_name", "category", "amount", "expense_date", "notes"]);
     renderRows("inventory-rows", inventory.items, ["orchard_name", "variety_name", "total_boxes", "boxes_dispatched", "remaining_boxes"]);
     renderRows("dues-rows", dues, ["farmer_name", "buyer_or_mandi", "pending_amount"]);
@@ -122,8 +122,12 @@ async function loadAll() {
     setOptions("districts", districts.items, "district_id", (row) => row.district_name);
     setOptions("farmers", farmers.items, "farmer_id", (row) => row.farmer_name + " — " + row.village);
     setOptions("orchards", orchards.items, "orchard_id", (row) => row.orchard_name + " — " + row.farmer_name);
-    setOptions("batches", batches.items, "box_batch_id", (row) => row.variety_name + " (" + row.box_count + " boxes)");
-    setOptions("dispatches", dispatches.items, "dispatch_id", (row) => row.buyer_or_mandi);
+    setOptions("batches", inventory.items, "box_batch_id", (row) =>
+      row.orchard_name + " — " + row.variety_name + " (" + row.remaining_boxes + " left)"
+    );
+    setOptions("dispatches", dispatches.items, "dispatch_id", (row) =>
+      row.buyer_or_mandi + " — " + row.dispatch_date + " — " + row.truck_no + " — " + row.boxes_sent + " boxes"
+    );
     $("#connection").textContent = "Connected. Lists show up to 500 records each.";
   } catch (error) {
     if (error.status === 401) {
