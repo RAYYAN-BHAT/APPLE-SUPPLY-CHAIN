@@ -12,3 +12,5 @@ __pycache__/
 # OS / Editor clutter
 .DS_Store
 Thumbs.db
+
+.vscode
